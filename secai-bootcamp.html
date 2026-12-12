@@ -495,7 +495,8 @@ const DAYS = [
     {id:'d1b0', time:'08:00–08:30', dur:'30m', type:'admin', obj:null, title:'Mission Briefing: Exam Format & Bootcamp Rules of Engagement',
       body:`<h4>Exam facts (CY0-001)</h4>
       <ul>
-        <li>Up to 60 questions, 60 minutes, multiple-choice + performance-based (PBQ)</li>
+        <li>Up to 60 questions in 60 minutes, multiple-choice + performance-based (PBQ). The count varies by exam form: a November 2026 sitting delivered <b>45 questions</b>, with <b>3 PBQs at the very start</b>. Train at the harder 60-in-60 pace and use the 45-item <b>Exam Simulation</b> to rehearse the real load (about 80 seconds per item).</li>
+        <li>Before the clock starts you get an untimed instructions/tutorial window, and the test center provides a writing board or paper. Writing during that window was allowed, so the brain dump goes there, not on exam time.</li>
         <li>Passing score: 600 on a 100–900 scale (roughly a 65–70% mastery bar)</li>
         <li>CompTIA has not published official per-domain percentage weights for CY0-001 as of this writing. What <i>is</i> confirmed (verified against the official Sybex/Wiley CY0-001 Study Guide): Domain 2 — Securing AI Systems — carries 6 of the 15 total sub-objectives, exactly 40% by objective count. Domains 1, 3, and 4 each carry 3 objectives (20% each by count). This bootcamp's time allocation is built on that confirmed count, not on an unverified third-party percentage split.</li>
         <li>Every Domain 2 sub-objective is written as "Given a scenario…" — that's CompTIA's signal it's PBQ territory. You will drill scenarios, not just definitions, all week.</li>
@@ -1173,8 +1174,9 @@ const DAYS = [
 
     {id:'d5b5', time:'11:30–12:30', dur:'1h', type:'admin', obj:null, title:'Lunch', body:`<p>Full break — eat before the timed simulation. Treat this like exam day.</p>`, terms:[], quiz:[]},
 
-    {id:'d5b6', time:'12:30–13:30', dur:'1h', type:'lab', obj:'ALL', title:'FULL PRACTICE EXAM — 60 Questions, 60 Minutes, Timed',
-      body:`<p>Open <b>Practice Tests &amp; Exams</b> in the sidebar and start a <b>Practice Test</b>. Treat it exactly like exam day: no notes, timer running. Each attempt is 60 items (3 PBQs first, 2 matching sets, 55 multiple-choice/multiple-response), weighted to the blueprint and drawn from items you haven't seen yet. Answer order is reshuffled every time. Flag the PBQs and do them last.</p>`,
+    {id:'d5b6', time:'12:30–13:30', dur:'1h', type:'lab', obj:'ALL', title:'FULL PRACTICE EXAM — Timed (60/60 or 45/60 Exam Sim)',
+      body:`<p>Open <b>Practice Tests &amp; Exams</b> in the sidebar and start a <b>Practice Test</b>. Treat it exactly like exam day: no notes, timer running. Each attempt is 60 items (3 PBQs first, 2 matching sets, 55 multiple-choice/multiple-response), weighted to the blueprint and drawn from items you haven't seen yet. Answer order is reshuffled every time. Flag the PBQs and do them last.</p>
+      <p>Rehearsing the real thing? Start an <b>Exam Simulation</b> instead: 45 items in 60 minutes with the 3 PBQs up front, the format reported from a real sitting. Do your brain dump on paper before you press start, just as you would during the exam's tutorial window.</p>`,
       terms:[], quiz:[]},
 
     {id:'d5b7', time:'13:30–14:30', dur:'1h', type:'admin', obj:null, title:'Exam Review',
@@ -4002,9 +4004,11 @@ POOL.resAll=POOL.resQ.concat(POOL.resM,POOL.resP);
 const EXAM_BANK=POOL.regQ.filter(it=>it.type==='mc').map(it=>({text:it.q,opts:it.a,correctIdx:it.c,explain:it.x,domain:it.d}));
 
 const BLUEPRINT={1:10,2:24,3:15,4:11};   // 60 items, proportional to the 17/40/24/19 split
+const BLUEPRINT45={1:8,2:18,3:11,4:8};    // 45 items, same split (real exam form seen Nov 2026)
 const TYPE_LABEL={mc:'Multiple choice',multi:'Multiple response',match:'Matching',pbq:'Performance-based'};
 const MODES={
   practice:{name:'Practice Test',dur:60*60},
+  sim:{name:'Exam Simulation (45/60)',dur:60*60},
   domain:{name:'Domain Drill',dur:20*60},
   weak:{name:'Weak-Topic Drill',dur:0,instant:true},
   final:{name:'Weak-Areas Final',dur:40*60},
@@ -4095,6 +4099,13 @@ function buildItems(mode, dn){
     const unseenQ=POOL.regQ.filter(it=>!seen(it.id)).length;
     if(m.length<2&&unseenQ<57-m.length) m=m.concat(priorityOrder(POOL.regM.filter(it=>seen(it.id))).slice(0,2-m.length));
     const q=fillCoverage(priorityOrder(POOL.regQ.concat(POOL.regM.filter(x=>m.indexOf(x)<0))),adjTargets(BLUEPRINT,p.concat(m)));
+    return p.concat(gShuffle(q.concat(m)));
+  }
+  if(mode==='sim'){
+    // Real-exam rehearsal: 45 items in 60 minutes, 3 PBQs first, 2 matching sets, 40 questions
+    const p=pickOnePerKind(priorityOrder(POOL.regP),3);
+    const m=priorityOrder(POOL.regM).slice(0,2);
+    const q=fillCoverage(priorityOrder(POOL.regQ),adjTargets(BLUEPRINT45,p.concat(m)));
     return p.concat(gShuffle(q.concat(m)));
   }
   if(mode==='domain'){
@@ -4448,6 +4459,7 @@ function renderExamHub(main){
     cards.appendChild(c); return c;
   }
   card('Practice Test','60 items, 60 minutes, exam format: 3 PBQs, 2 matching sets, 55 multiple-choice and multiple-response, weighted to the domain blueprint. Unseen items first.','Start practice test',()=>startExamMode('practice'));
+  card('Exam Simulation','45 items, 60 minutes: the form reported from a real CY0-001 sitting. 3 PBQs first, 2 matching sets, 40 multiple-choice and multiple-response, blueprint-weighted. About 80 seconds per item, so use the extra time to reread scenario stems. Do your brain dump on paper before you start.','Start exam simulation',()=>startExamMode('sim'));
   const sel=h('select','pbq-sel'); [1,2,3,4].forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent='Domain '+d+' — '+DOMAINS[d].short; sel.appendChild(o); });
   card('Domain Drill','20 items from one domain, 20 minutes, including a PBQ and a matching set when the domain has them. Like CertMaster\'s Exam Practices.','Start domain drill',()=>startExamMode('domain',+sel.value),{extra:sel});
   card('Weak-Topic Drill','15 questions weighted toward your weakest topics (CertMaster results plus your misses here). Untimed, with a Check button for instant feedback.','Start weak-topic drill',()=>startExamMode('weak'));
@@ -4573,11 +4585,12 @@ function renderBrainDump(){
   }
   if(BD.phase==='tips'){
     const p=panel(main);
-    p.innerHTML='<ul><li><b>Ask at check-in:</b> "Can I write on the board during the tutorial, or only after the exam starts?" Follow what the administrator says.</li>'+
-      '<li><b>If writing during the tutorial is allowed:</b> do the dump then. That time doesn\'t count toward your 60 minutes.</li>'+
+    p.innerHTML='<ul><li><b>Field report (Nov 2026, test center):</b> the instructions window gave plenty of time, the center provided paper, and writing the brain dump before the exam started was allowed. The exam itself was 45 questions in 60 minutes, with 3 PBQs at the start.</li>'+
+      '<li><b>Still confirm at check-in:</b> "Can I write on the paper during the tutorial?" Policies can differ by center and administrator. Follow what they say.</li>'+
+      '<li><b>If writing during the tutorial is allowed:</b> do the full dump then. That time doesn\'t count toward your 60 minutes, so don\'t rush it.</li>'+
       '<li><b>If not:</b> write it in the first 2 minutes after the clock starts. Don\'t go past about 2 minutes.</li>'+
       '<li><b>Online (OnVUE):</b> no paper. Use the on-screen whiteboard and type into a text box instead of drawing, or skip the dump and rely on recall.</li>'+
-      '<li><b>Pacing:</b> answer every multiple-choice item first, flag the PBQs, then come back. Your CertMaster practice test used 59:38 of 60:00.</li></ul>';
+      '<li><b>Pacing:</b> the PBQs open the exam. Flag all 3, answer every multiple-choice item, then come back. At 45 items you have about 80 seconds each; at 60 you have 60. Your CertMaster practice test used 59:38 of 60:00.</li></ul>';
     return;
   }
   if(BD.phase==='drill'){

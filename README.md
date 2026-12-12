@@ -33,6 +33,7 @@ Free, open-source (MIT), self-contained study tools for the **CompTIA SecAI+ (CY
 
 **Practice tests and exams**
 - **Practice test:** 60 items in 60 minutes. Question order and answer order are reshuffled on every appearance, items you haven't seen come up first, and each test includes 3 PBQs and 2 matching sets, weighted to the exam blueprint
+- **Exam simulation:** 45 items in 60 minutes with the 3 PBQs up front, matching the form reported from a real CY0-001 sitting (Nov 2026)
 - **Strict timer** with a pace indicator; the test auto-submits when time runs out
 - **Domain drills** and an untimed **weak-topic drill** that gives instant feedback
 - **Weak-areas final:** unlocks once you've seen every item in the regular bank. It draws only from the locked reserve, weighted toward the topics you miss most
@@ -57,7 +58,7 @@ Free, open-source (MIT), self-contained study tools for the **CompTIA SecAI+ (CY
 
 **Study tools and games**
 - 159-card flashcard deck and a 16-pair attack↔control matching drill
-- **Brain-dump sheet** plus a timed 2-minute recall drill, for the exam tutorial window, which doesn't count against your 60 minutes
+- **Brain-dump sheet** plus a timed 2-minute recall drill, for the exam tutorial window, which doesn't count against your 60 minutes. At a real test-center sitting, paper was provided and writing during the instructions window was allowed
 - Games: Defend the Pipeline, Jeopardy Board, Wheel of Security (sound toggle included)
 
 ### Narrated Video Course (`secai-video-course.html`)
@@ -103,7 +104,8 @@ cd secai-bootcamp
 3. Drill your weak topics between tests.
 4. Once your last three practice tests average 90% or better, take the weak-areas final, then the fresh mock.
 5. Practice the brain dump until you can recall it in about 2 minutes.
-6. Book the exam when every line of the readiness tracker is green.
+6. Run an Exam Simulation (45/60) as a dress rehearsal: brain dump on paper first, then flag the 3 opening PBQs and come back to them.
+7. Book the exam when every line of the readiness tracker is green.
 
 ---
 
@@ -138,6 +140,11 @@ Contributions are welcome. If you spot a wrong answer key or an outdated fact, o
 ---
 
 ## Changelog
+
+**December 2026**
+- Exam-format update from a real CY0-001 sitting (Nov 2026, passed): 45 questions in 60 minutes, 3 PBQs at the start, untimed instructions window with test-center paper where writing the brain dump was allowed
+- New **Exam Simulation** mode: 45 items, 60 minutes, 3 PBQs first, blueprint-weighted
+- Exam facts, brain-dump exam-day rules, pacing guidance, and the matching video episodes now reflect the variable question count (up to 60)
 
 **October 2026**
 - The question bank grew from 97 to 376 items, including multi-select, matching, and PBQs, with per-option explanations
